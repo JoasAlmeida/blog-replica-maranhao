@@ -12,7 +12,7 @@ RSS dos blogs -> filtro (só notícias recentes, sem publieditorial)
   -> trava 2: mesma pauta já veio de outro blog? (título parecido nas últimas 48h)
   -> monta o post (trecho ou reescrita) + crédito com link
   -> trava 3: o link original já está em algum post do WordPress?
-  -> envia ao WordPress (rascunho por padrão)
+  -> envia ao WordPress (publica direto; use WP_STATUS=draft para rascunho)
 ```
 
 Roda a cada 30 minutos (minutos 15 e 45, para não coincidir com o blogautomatic).
@@ -31,7 +31,7 @@ Desligadas até conferir o feed: Luís Cardoso, John Cutrim, Jorge Aragão.
 
 Os dois terminam com: **Fonte:** Blog X (por autor), com link para a matéria.
 
-`WP_STATUS=draft` (padrão) salva como rascunho. `WP_STATUS=publish` publica direto.
+`WP_STATUS=publish` (padrão no Actions) publica direto. `WP_STATUS=draft` salva como rascunho.
 Imagem do blog de origem só é usada com `USE_SOURCE_IMAGE=1` (atenção a direitos autorais).
 
 ## Testar

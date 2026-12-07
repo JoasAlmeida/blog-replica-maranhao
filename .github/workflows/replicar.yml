@@ -1,9 +1,8 @@
 name: Replicar blogs do Maranhao
 
 on:
-  # Horario automatico desligado ate liberacao do Joas:
-  # schedule:
-  #   - cron: '15,45 * * * *'
+  schedule:
+    - cron: '15,45 * * * *'
   workflow_dispatch:
     inputs:
       dry_run:
@@ -34,7 +33,7 @@ jobs:
           FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           MODE: ${{ vars.MODE || 'reescrita' }}
-          WP_STATUS: ${{ vars.WP_STATUS || 'draft' }}
+          WP_STATUS: ${{ vars.WP_STATUS || 'publish' }}
           WP_CATEGORY: ${{ vars.WP_CATEGORY || 'Blogs do Maranhão' }}
           MAX_PER_RUN: ${{ vars.MAX_PER_RUN || '5' }}
           USE_SOURCE_IMAGE: ${{ vars.USE_SOURCE_IMAGE || '0' }}
