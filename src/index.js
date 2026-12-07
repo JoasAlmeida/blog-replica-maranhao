@@ -8,7 +8,7 @@ import { compose } from './compose.js';
 import { publishToWordPress, existsInWordPress } from './wordpress.js';
 
 const DRY_RUN = process.env.DRY_RUN === '1';
-const MODE = process.env.MODE === 'reescrita' ? 'reescrita' : 'trecho';
+const MODE = process.env.MODE === 'trecho' ? 'trecho' : 'reescrita';
 const MAX_PER_RUN = Number(process.env.MAX_PER_RUN || 5);
 const MAX_PER_SOURCE = Number(process.env.MAX_PER_SOURCE || 2);
 const MAX_AGE_HOURS = Number(process.env.MAX_AGE_HOURS || 12);

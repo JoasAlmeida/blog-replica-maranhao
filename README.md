@@ -26,8 +26,8 @@ Desligadas até conferir o feed: Luís Cardoso, John Cutrim, Jorge Aragão.
 
 | `MODE` | O que vai no post |
 |---|---|
-| `trecho` (padrão) | Título original, primeiros parágrafos (até ~600 caracteres) e "Leia a matéria completa no Blog X". Não usa IA. |
-| `reescrita` | Claude reescreve a notícia com as regras de estilo do blog. Precisa de `ANTHROPIC_API_KEY`. |
+| `trecho` | Título original, primeiros parágrafos (até ~600 caracteres) e "Leia a matéria completa no Blog X". Não usa IA. |
+| `reescrita` (padrão) | Claude reescreve a notícia com as regras de estilo do blog. Precisa de `ANTHROPIC_API_KEY`. |
 
 Os dois terminam com: **Fonte:** Blog X (por autor), com link para a matéria.
 
