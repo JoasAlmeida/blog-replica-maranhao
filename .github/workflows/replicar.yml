@@ -1,0 +1,39 @@
+name: Replicar blogs do Maranhao
+
+on:
+  schedule:
+    - cron: '15,45 * * * *'
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'Simular sem publicar (1 = sim)'
+        default: '1'
+
+concurrency:
+  group: replicar
+  cancel-in-progress: false
+
+jobs:
+  replicar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - run: npm install --omit=dev
+      - name: Replicar noticias
+        run: npm start
+        env:
+          DRY_RUN: ${{ github.event.inputs.dry_run || vars.DRY_RUN || '0' }}
+          WP_URL: ${{ secrets.WP_URL }}
+          WP_USER: ${{ secrets.WP_USER }}
+          WP_APP_PASSWORD: ${{ secrets.WP_APP_PASSWORD }}
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          MODE: ${{ vars.MODE || 'trecho' }}
+          WP_STATUS: ${{ vars.WP_STATUS || 'draft' }}
+          WP_CATEGORY: ${{ vars.WP_CATEGORY || 'Blogs do Maranhão' }}
+          MAX_PER_RUN: ${{ vars.MAX_PER_RUN || '5' }}
+          USE_SOURCE_IMAGE: ${{ vars.USE_SOURCE_IMAGE || '0' }}
