@@ -15,10 +15,19 @@ const MAX_AGE_HOURS = Number(process.env.MAX_AGE_HOURS || 12);
 const SIMILARITY = Number(process.env.SIMILARITY || 0.5);
 
 async function main() {
-  const store = await createStore();
+  let store = await createStore();
+  let recent;
+  try {
+    recent = await store.recent(48);
+  } catch (err) {
+    if (!DRY_RUN) throw err;
+    // Na simulacao, um Firestore fora do ar nao impede de ver o resultado.
+    console.warn(`Firestore indisponivel (${err.details || err.message}). Simulando com controle local.`);
+    store = await createStore({ forceFile: true });
+    recent = await store.recent(48);
+  }
   console.log(`Ciclo iniciado. Modo: ${MODE}. Status no WP: ${process.env.WP_STATUS || 'draft'}. Controle: ${store.kind}.${DRY_RUN ? ' DRY RUN, nada sera publicado.' : ''}`);
 
-  const recent = await store.recent(48);
   let total = 0;
 
   for (const src of SOURCES.filter(s => s.ativo)) {

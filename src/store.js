@@ -11,8 +11,8 @@ function encodeId(key) {
   return Buffer.from(key).toString('base64url').slice(0, 200);
 }
 
-export async function createStore() {
-  if (process.env.FIREBASE_SERVICE_ACCOUNT) return createFirestoreStore();
+export async function createStore({ forceFile = false } = {}) {
+  if (process.env.FIREBASE_SERVICE_ACCOUNT && !forceFile) return createFirestoreStore();
   return createFileStore(process.env.STORE_FILE || '.state/processados.json');
 }
 
