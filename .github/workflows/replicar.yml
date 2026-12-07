@@ -36,4 +36,4 @@ jobs:
           WP_STATUS: ${{ vars.WP_STATUS || 'publish' }}
           WP_CATEGORY: ${{ vars.WP_CATEGORY || 'Blogs do Maranhão' }}
           MAX_PER_RUN: ${{ vars.MAX_PER_RUN || '5' }}
-          USE_SOURCE_IMAGE: ${{ vars.USE_SOURCE_IMAGE || '0' }}
+          USE_SOURCE_IMAGE: ${{ vars.USE_SOURCE_IMAGE || '1' }}

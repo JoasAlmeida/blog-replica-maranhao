@@ -36,16 +36,56 @@ export async function publishToWordPress(post, item) {
 
   if (process.env.WP_AUTHOR_ID) payload.author = Number(process.env.WP_AUTHOR_ID);
 
-  if (process.env.USE_SOURCE_IMAGE === '1') {
-    const img = extractImageUrl(item);
-    if (img) {
-      const mediaId = await uploadMedia(img, post.titulo);
-      if (mediaId) payload.featured_media = mediaId;
+  if (process.env.USE_SOURCE_IMAGE !== '0') {
+    const mediaId = await featuredImageFor(item, post.titulo);
+    if (mediaId) payload.featured_media = mediaId;
+    else if (process.env.REQUIRE_IMAGE !== '0') {
+      const e = new Error('sem imagem, materia nao publicada');
+      e.code = 'SEM_IMAGEM';
+      throw e;
     }
   }
 
   const res = await axios.post(`${url}/wp-json/wp/v2/posts`, payload, { auth });
   return res.data;
+}
+
+// Imagem destacada: primeiro a do feed, depois a og:image da pagina original.
+export async function featuredImageFor(item, title) {
+  let img = extractImageUrl(item);
+  if (!img && item.link) img = await fetchOgImage(item.link);
+  if (!img) {
+    console.warn('    sem imagem na fonte');
+    return null;
+  }
+  return uploadMedia(img, title);
+}
+
+export async function fetchOgImage(pageUrl) {
+  try {
+    const res = await axios.get(pageUrl, {
+      timeout: 15000,
+      headers: { 'User-Agent': 'Mozilla/5.0 (compatible; CentroDoGuilhermeBot/1.0)' }
+    });
+    const html = String(res.data);
+    const m = html.match(/<meta[^>]+property=["']og:image(?::secure_url)?["'][^>]*content=["']([^"']+)["']/i)
+      || html.match(/<meta[^>]+content=["']([^"']+)["'][^>]*property=["']og:image["']/i)
+      || html.match(/<meta[^>]+name=["']twitter:image["'][^>]*content=["']([^"']+)["']/i);
+    return m ? m[1].replace(/&amp;/g, '&') : null;
+  } catch (err) {
+    console.warn('    og:image falhou:', err.message);
+    return null;
+  }
+}
+
+export async function setFeaturedImage(postId, mediaId) {
+  const { url, auth } = cfg();
+  await axios.post(`${url}/wp-json/wp/v2/posts/${postId}`, { featured_media: mediaId }, { auth });
+}
+
+export async function getPost(postId) {
+  const { url, auth } = cfg();
+  return (await axios.get(`${url}/wp-json/wp/v2/posts/${postId}`, { auth, params: { context: 'edit' } })).data;
 }
 
 export function extractImageUrl(item) {
@@ -56,10 +96,11 @@ export function extractImageUrl(item) {
   return m ? m[1] : null;
 }
 
-async function uploadMedia(imageUrl, title) {
+export async function uploadMedia(imageUrl, title) {
   const { url, auth } = cfg();
   try {
-    const img = await axios.get(imageUrl, { responseType: 'arraybuffer', timeout: 15000 });
+    const img = await axios.get(imageUrl, { responseType: 'arraybuffer', timeout: 20000, headers: { 'User-Agent': 'Mozilla/5.0 (compatible; CentroDoGuilhermeBot/1.0)' } });
+    if (!String(img.headers['content-type'] || '').startsWith('image/')) throw new Error('nao e imagem');
     const type = img.headers['content-type'] || 'image/jpeg';
     const ext = type.includes('png') ? 'png' : type.includes('webp') ? 'webp' : 'jpg';
     const res = await axios.post(`${url}/wp-json/wp/v2/media`, Buffer.from(img.data), {
@@ -68,9 +109,10 @@ async function uploadMedia(imageUrl, title) {
       maxBodyLength: Infinity
     });
     await axios.post(`${url}/wp-json/wp/v2/media/${res.data.id}`, { alt_text: title }, { auth });
+    console.log(`    imagem destacada: ${imageUrl}`);
     return res.data.id;
   } catch (err) {
-    console.warn('  imagem nao enviada:', err.message);
+    console.warn('    imagem nao enviada:', err.message);
     return null;
   }
 }

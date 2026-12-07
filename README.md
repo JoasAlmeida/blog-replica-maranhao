@@ -32,7 +32,7 @@ Desligadas até conferir o feed: Luís Cardoso, John Cutrim, Jorge Aragão.
 Os dois terminam com: **Fonte:** Blog X (por autor), com link para a matéria.
 
 `WP_STATUS=publish` (padrão no Actions) publica direto. `WP_STATUS=draft` salva como rascunho.
-Imagem do blog de origem só é usada com `USE_SOURCE_IMAGE=1` (atenção a direitos autorais).
+Toda matéria sai com a imagem destacada da original (do feed ou da og:image da página). Sem imagem, não publica. Para posts antigos sem imagem: Actions, "Colocar imagem em posts antigos".
 
 ## Testar
 

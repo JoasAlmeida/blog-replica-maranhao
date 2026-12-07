@@ -88,6 +88,7 @@ async function main() {
         await new Promise(r => setTimeout(r, 2000));
       } catch (err) {
         console.error(`    erro: ${err.message}`);
+        if (err.code === 'SEM_IMAGEM') await store.add(key, { source: src.nome, status: 'sem-imagem', title: item.title });
       }
     }
   }

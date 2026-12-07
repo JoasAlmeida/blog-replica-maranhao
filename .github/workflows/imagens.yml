@@ -1,0 +1,25 @@
+name: Colocar imagem em posts antigos
+
+on:
+  workflow_dispatch:
+    inputs:
+      post_ids:
+        description: 'IDs dos posts, separados por virgula'
+        required: true
+
+jobs:
+  imagens:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --omit=dev
+      - run: node src/backfill-images.js
+        env:
+          POST_IDS: ${{ github.event.inputs.post_ids }}
+          WP_URL: ${{ secrets.WP_URL }}
+          WP_USER: ${{ secrets.WP_USER }}
+          WP_APP_PASSWORD: ${{ secrets.WP_APP_PASSWORD }}
