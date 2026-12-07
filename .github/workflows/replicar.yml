@@ -1,8 +1,9 @@
 name: Replicar blogs do Maranhao
 
 on:
-  schedule:
-    - cron: '15,45 * * * *'
+  # Horario automatico desligado ate liberacao do Joas:
+  # schedule:
+  #   - cron: '15,45 * * * *'
   workflow_dispatch:
     inputs:
       dry_run:
