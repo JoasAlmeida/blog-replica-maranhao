@@ -3,7 +3,10 @@
 import 'dotenv/config';
 import { getPost, fetchOgImage, uploadMedia, setFeaturedImage } from './wordpress.js';
 
-const ids = (process.env.POST_IDS || '').split(',').map(s => s.trim()).filter(Boolean);
+// Aceita "8205" ou "8205=https://.../foto.jpg" para indicar a imagem na mao.
+const entries = (process.env.POST_IDS || '').split(',').map(s => s.trim()).filter(Boolean);
+const ids = entries.map(e => e.split('=')[0]);
+const manual = Object.fromEntries(entries.filter(e => e.includes('=')).map(e => [e.split('=')[0], e.slice(e.indexOf('=') + 1)]));
 if (!ids.length) throw new Error('Informe POST_IDS');
 
 for (const id of ids) {
@@ -14,11 +17,11 @@ for (const id of ids) {
     continue;
   }
   const m = (post.content.raw || '').match(/class="credito-fonte"[\s\S]*?href="([^"]+)"/);
-  if (!m) {
+  if (!m && !manual[id]) {
     console.log(`${id} sem link de fonte: ${title}`);
     continue;
   }
-  const img = await fetchOgImage(m[1].replace(/&amp;/g, '&'));
+  const img = manual[id] || await fetchOgImage(m[1].replace(/&amp;/g, '&'));
   const mediaId = img && await uploadMedia(img, title);
   if (mediaId) {
     await setFeaturedImage(id, mediaId);

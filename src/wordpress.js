@@ -62,20 +62,28 @@ export async function featuredImageFor(item, title) {
 }
 
 export async function fetchOgImage(pageUrl) {
+  const BROWSER_UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36';
+  for (let attempt = 1; attempt <= 2; attempt++) {
   try {
     const res = await axios.get(pageUrl, {
-      timeout: 15000,
-      headers: { 'User-Agent': 'Mozilla/5.0 (compatible; CentroDoGuilhermeBot/1.0)' }
+      timeout: 20000,
+      maxContentLength: 8 * 1024 * 1024,
+      headers: { 'User-Agent': BROWSER_UA, Accept: 'text/html,application/xhtml+xml', 'Accept-Language': 'pt-BR,pt;q=0.9' }
     });
     const html = String(res.data);
     const m = html.match(/<meta[^>]+property=["']og:image(?::secure_url)?["'][^>]*content=["']([^"']+)["']/i)
       || html.match(/<meta[^>]+content=["']([^"']+)["'][^>]*property=["']og:image["']/i)
       || html.match(/<meta[^>]+name=["']twitter:image["'][^>]*content=["']([^"']+)["']/i);
-    return m ? m[1].replace(/&amp;/g, '&') : null;
+    if (m) return m[1].replace(/&amp;/g, '&');
+    const img = html.match(/<article[\s\S]*?<img[^>]+src=["']([^"']+\.(?:jpe?g|png|webp)[^"']*)["']/i);
+    return img ? img[1] : null;
   } catch (err) {
-    console.warn('    og:image falhou:', err.message);
-    return null;
+    console.warn(`    og:image falhou (tentativa ${attempt}):`, err.message);
+    if (attempt === 2) return null;
+    await new Promise(r => setTimeout(r, 3000));
   }
+  }
+  return null;
 }
 
 export async function setFeaturedImage(postId, mediaId) {
@@ -99,7 +107,7 @@ export function extractImageUrl(item) {
 export async function uploadMedia(imageUrl, title) {
   const { url, auth } = cfg();
   try {
-    const img = await axios.get(imageUrl, { responseType: 'arraybuffer', timeout: 20000, headers: { 'User-Agent': 'Mozilla/5.0 (compatible; CentroDoGuilhermeBot/1.0)' } });
+    const img = await axios.get(imageUrl, { responseType: 'arraybuffer', timeout: 30000, headers: { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131.0 Safari/537.36' } });
     if (!String(img.headers['content-type'] || '').startsWith('image/')) throw new Error('nao e imagem');
     const type = img.headers['content-type'] || 'image/jpeg';
     const ext = type.includes('png') ? 'png' : type.includes('webp') ? 'webp' : 'jpg';
